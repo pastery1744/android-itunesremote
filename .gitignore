@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+**/.DS_Store
+captures/
+.kotlin/
+# Phase 0 captures contain library names and the Mac's MAC addresses
+phase0/fixtures/
+
+# Python bytecode
+__pycache__/
+*.pyc
