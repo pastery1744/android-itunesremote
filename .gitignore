@@ -13,3 +13,8 @@ phase0/fixtures/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Signing keys and their passwords never go in the repo
+*.jks
+*.keystore
+keystore.properties

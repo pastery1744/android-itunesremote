@@ -5,6 +5,24 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+/*
+ * Release signing. The keystore lives outside the repo (default ~/.android/musicremote-release.jks,
+ * override with -Pmusicremote.keystore=<path>). Its password comes from MUSICREMOTE_KEYSTORE_PASSWORD
+ * or, on macOS, the Keychain item "musicremote-release". See docs/TECHNICAL.md.
+ */
+val releaseKeystore = file(
+    providers.gradleProperty("musicremote.keystore").orNull
+        ?: "${System.getProperty("user.home")}/.android/musicremote-release.jks",
+)
+val releaseKeyPassword: String? = if (!releaseKeystore.exists()) null else
+    System.getenv("MUSICREMOTE_KEYSTORE_PASSWORD")?.takeIf { it.isNotEmpty() }
+        ?: runCatching {
+            providers.exec {
+                commandLine("security", "find-generic-password", "-s", "musicremote-release", "-w")
+                isIgnoreExitValue = true
+            }.standardOutput.asText.get().trim().takeIf { it.isNotEmpty() }
+        }.getOrNull()
+
 android {
     namespace = "app.musicremote"
     compileSdk = 36
@@ -17,13 +35,26 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (releaseKeyPassword != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = releaseKeyPassword
+                keyAlias = "musicremote"
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Personal sideload build: signed with the local debug key.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: run {
+                logger.warn("Release signing key not found: the release APK will be signed with the debug key. See docs/TECHNICAL.md.")
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {

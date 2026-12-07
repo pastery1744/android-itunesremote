@@ -44,7 +44,6 @@ Details for developers: what was tested, what Music and iTunes allow over DACP, 
 
 Install the **release** APK. The debug APK contains an exported test-only activity that can import a pairing.
 
-
 Needs JDK 17+ and the Android SDK (platform 36, build-tools 36). Create `local.properties` with `sdk.dir=<path to your SDK>`.
 
 ```bash
@@ -55,7 +54,32 @@ Needs JDK 17+ and the Android SDK (platform 36, build-tools 36). Create `local.p
 ./gradlew :app:assembleRelease
 ```
 
-The release APK (about 3 MB, signed with the local debug key for sideloading) is `app/build/outputs/apk/release/app-release.apk`.
+The release APK (about 3 MB) is `app/build/outputs/apk/release/app-release.apk`.
+
+### Release signing
+Published APKs are signed with the project's release key, so each new version installs over the last. Android only accepts an update signed with the same key, so **back up the keystore and its password**: if either is lost, existing users have to uninstall before installing a newly signed version.
+
+- Keystore: `~/.android/musicremote-release.jks` (outside the repo; override with `-Pmusicremote.keystore=<path>`), key alias `musicremote`.
+- Password (the keystore and the key use the same one): the `MUSICREMOTE_KEYSTORE_PASSWORD` environment variable or, on macOS, the Keychain item `musicremote-release`.
+- With no keystore or password found, the release build falls back to the debug key and Gradle prints a warning. Don't publish that build.
+
+To create a key on a new setup (on macOS), store a password in the Keychain (it prompts for it):
+
+```bash
+security add-generic-password -a "$USER" -s musicremote-release -w
+```
+
+Then create the keystore, entering the same password when asked:
+
+```bash
+keytool -genkeypair -v -keystore ~/.android/musicremote-release.jks -alias musicremote -keyalg RSA -keysize 4096 -validity 10000 -storetype PKCS12 -dname "CN=Music Remote"
+```
+
+Check which key signed an APK:
+
+```bash
+apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+```
 
 ## Verification status
 On real devices against a ~9,000-song library in Music on a Mac (nothing has been tested on Windows yet):
