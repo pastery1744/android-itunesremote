@@ -75,7 +75,9 @@ fun SongsScreen() {
         return
     }
     val listState = rememberLazyListState()
+    val labels by graph.library.songLabels.collectAsState(initial = emptyList())
     LaunchedEffect(sort) { listState.scrollToItem(0) }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), state = listState) {
         item {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -88,6 +90,9 @@ fun SongsScreen() {
             if (t == null) PlaceholderRow()
             else TrackRow(t.itemId, t.name, listOfNotNull(t.artist, t.album).joinToString(" — "), t.durationMs) { graph.library.playTrack(t) }
         }
+    }
+    // Row 0 is the header; song i is list item i + 1.
+    FastScroller(listState, label = { labels.getOrNull((it - 1).coerceAtLeast(0)) })
     }
 }
 
@@ -153,6 +158,8 @@ fun PlaylistDetailScreen(id: Int, onBack: () -> Unit, onOpen: (Int) -> Unit) {
     val all by graph.library.playlists.collectAsState(initial = emptyList())
     val children = remember(all, id) { all.filter { it.parentId == id } }
     val items = remember(id) { graph.library.playlistItems(id) }.collectAsLazyPagingItems()
+    val labels by remember(id) { graph.library.playlistLabels(id) }.collectAsState(initial = null)
+    val listState = rememberLazyListState()
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
@@ -163,7 +170,9 @@ fun PlaylistDetailScreen(id: Int, onBack: () -> Unit, onOpen: (Int) -> Unit) {
             EmptyState(if (p != null && p.itemsRefreshedAt == 0L) "Loading from your computer…" else "This playlist is empty.")
             return
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        val songsStart = 1 + children.size + if (children.isNotEmpty() && items.itemCount > 0) 1 else 0
+        Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
             // Always the first item: inserting it once songs load would leave it scrolled off the top.
             item(key = "play-shuffle") {
                 PlayShuffleButtons(
@@ -184,6 +193,9 @@ fun PlaylistDetailScreen(id: Int, onBack: () -> Unit, onOpen: (Int) -> Unit) {
                 if (t == null || p == null) PlaceholderRow()
                 else TrackRow(t.itemId, t.name, listOfNotNull(t.artist, t.album).joinToString(" — "), t.durationMs) { graph.library.playPlaylistItem(p, t) }
             }
+        }
+        // Letters only when the playlist is in name order; otherwise just the scrollbar.
+        FastScroller(listState, label = { i -> labels?.getOrNull((i - songsStart).coerceAtLeast(0)) })
         }
     }
 }
@@ -247,7 +259,19 @@ internal fun Thumbnail(itemId: Int, modifier: Modifier = Modifier.size(44.dp), p
 }
 
 @Composable
-internal fun PlaceholderRow() = Spacer(Modifier.fillMaxWidth().height(64.dp))
+/** A row that hasn't loaded yet: grey shapes where the artwork and text go, so fast scrolling never shows a blank list. */
+internal fun PlaceholderRow() {
+    val shade = MaterialTheme.colorScheme.surfaceVariant
+    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(48.dp).background(shade, RoundedCornerShape(6.dp)))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Box(Modifier.fillMaxWidth(0.55f).height(14.dp).background(shade, RoundedCornerShape(4.dp)))
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth(0.35f).height(10.dp).background(shade.copy(alpha = 0.6f), RoundedCornerShape(4.dp)))
+        }
+    }
+}
 
 @Composable
 internal fun EmptyState(text: String) {

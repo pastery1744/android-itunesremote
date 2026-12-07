@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -172,7 +175,9 @@ private fun GroupListScreen(title: String, source: kotlinx.coroutines.flow.Flow<
     Titled(title, onBack) {
         val l = list ?: return@Titled
         if (l.isEmpty()) { EmptyState("Nothing here yet."); return@Titled }
-        LazyColumn(Modifier.fillMaxSize()) {
+        val listState = rememberLazyListState()
+        Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
             items(l, key = { it.name }) { g ->
                 Row(
                     Modifier.fillMaxWidth().height(64.dp).clickable { onOpen(g.name) }.padding(horizontal = 16.dp),
@@ -190,6 +195,8 @@ private fun GroupListScreen(title: String, source: kotlinx.coroutines.flow.Flow<
                 }
             }
         }
+        FastScroller(listState, label = { i -> l.getOrNull(i)?.let { indexLetter(it.name) } })
+        }
     }
 }
 
@@ -206,9 +213,12 @@ private fun AlbumGridScreen(
     Titled(title, onBack) {
         val l = list ?: return@Titled
         if (l.isEmpty()) { EmptyState("Nothing here yet."); return@Titled }
+        val gridState = rememberLazyGridState()
+        Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             GridCells.Adaptive(150.dp),
             Modifier.fillMaxSize(),
+            state = gridState,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -225,6 +235,9 @@ private fun AlbumGridScreen(
                     if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+        }
+        // Item 0 is the count header. An artist's albums are by year, so no letters there.
+        FastScroller(gridState, label = { i -> if (!showArtist) null else l.getOrNull((i - 1).coerceAtLeast(0))?.let { indexLetter(it.name) } })
         }
     }
 }

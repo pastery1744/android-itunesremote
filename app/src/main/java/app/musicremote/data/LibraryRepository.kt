@@ -38,7 +38,7 @@ class LibraryRepository(
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing
 
-    private val pagingConfig = PagingConfig(pageSize = 120, prefetchDistance = 240, enablePlaceholders = true, initialLoadSize = 240)
+    private val pagingConfig = PagingConfig(pageSize = 120, prefetchDistance = 240, enablePlaceholders = true, initialLoadSize = 240, jumpThreshold = 600)
 
     private val uiPrefs = context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE)
     private val _songSort = MutableStateFlow(
@@ -84,6 +84,21 @@ class LibraryRepository(
     fun albumsByComposer(name: String): Flow<List<AlbumSummary>> = dao.albumsByComposer(name).map { it.albumsByName() }
     fun albumTracks(albumId: Long): Flow<List<TrackEntity>> = dao.albumTracks(albumId)
     fun playlistItems(id: Int): Flow<PagingData<PlaylistItemEntity>> = Pager(pagingConfig) { dao.playlistItemsPaged(id) }.flow
+
+    /** Scrollbar label for each row of the Songs list in the current sort: a letter, or a month for Recently Added. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val songLabels: Flow<List<String?>> = _songSort.flatMapLatest { sort ->
+        when (sort) {
+            SongSort.Title -> dao.namesByTitle().map { l -> l.map { app.musicremote.ui.indexLetter(it) } }
+            SongSort.Artist -> dao.artistsByPosition().map { l -> l.map { app.musicremote.ui.indexLetter(it) } }
+            SongSort.RecentlyAdded -> dao.datesAdded().map { l -> l.map { app.musicremote.ui.monthLabel(it) } }
+        }
+    }
+
+    /** Scrollbar letters for a playlist's songs, or null when the playlist isn't in name order. */
+    fun playlistLabels(id: Int): Flow<List<String>?> = dao.playlistItemNames(id).map { names ->
+        if (app.musicremote.ui.looksAlphabetical(names)) names.map { app.musicremote.ui.indexLetter(it) } else null
+    }
 
     /** Every word must appear somewhere in name, artist or album. Runs entirely on the local cache. */
     fun search(query: String): Flow<List<TrackEntity>> {

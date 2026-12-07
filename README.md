@@ -12,6 +12,7 @@ Browse your library, pick a song, album or playlist, and it plays on your comput
 - See what's playing, with album art, and what's coming up next.
 - Browse your library the way Music shows it: **Playlists, Artists, Albums, Songs, Music Videos, Genres, Compilations and Composers**. Playlist folders work too.
 - Sort songs by **title**, **artist** or **recently added**, and search your whole library.
+- **Quick scrolling:** a scrollbar appears while you scroll long lists. Drag it to jump, and a bubble shows the letter you're at (or the month, when sorted by recently added). It hides again when you stop.
 - Tap a song to play it, and the rest of the album or playlist plays after it.
 - **Play** and **Shuffle** buttons on every album and playlist.
 - Control playback from your phone's notifications and lock screen. The phone's **volume buttons** change the computer's volume.

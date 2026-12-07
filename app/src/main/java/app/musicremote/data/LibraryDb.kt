@@ -181,6 +181,19 @@ interface LibraryDao {
     @Query("SELECT * FROM playlists WHERE id = :id")
     fun playlistFlow(id: Int): Flow<PlaylistEntity?>
 
+    // Just the column each Songs sort is grouped by, in that sort's order, for the scrollbar's letters.
+    @Query("SELECT name FROM tracks ORDER BY cueIndex < 0, cueIndex, position")
+    fun namesByTitle(): Flow<List<String>>
+
+    @Query("SELECT artist FROM tracks ORDER BY position")
+    fun artistsByPosition(): Flow<List<String?>>
+
+    @Query("SELECT dateAdded FROM tracks ORDER BY dateAdded DESC, position")
+    fun datesAdded(): Flow<List<Long>>
+
+    @Query("SELECT name FROM playlist_items WHERE playlistId = :id ORDER BY position")
+    fun playlistItemNames(id: Int): Flow<List<String>>
+
     @Query("SELECT * FROM playlist_items WHERE playlistId = :id ORDER BY position")
     fun playlistItemsPaged(id: Int): PagingSource<Int, PlaylistItemEntity>
 
