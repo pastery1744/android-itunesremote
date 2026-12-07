@@ -14,8 +14,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * Hosts the media session so the Mac shows up in the notification shade, on the lock screen and on the
- * volume keys. Media3 moves it to the foreground while the Mac is playing; it stops itself when the
+ * Hosts the media session so the computer shows up in the notification shade, on the lock screen and on the
+ * volume keys. Media3 moves it to the foreground while the computer is playing; it stops itself when the
  * connection manager goes idle or gives up.
  */
 @UnstableApi

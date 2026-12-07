@@ -55,9 +55,9 @@ sealed interface ConnState {
     enum class Reason {
         /** No Wi-Fi/Ethernet: the phone is not on a LAN. */
         NO_LAN,
-        /** VPN is up and the Mac can't be reached; likely the work VPN capturing traffic. */
+        /** VPN is up and the computer can't be reached; likely the work VPN capturing traffic. */
         VPN,
-        /** Bonjour doesn't see the library: Mac asleep or off, or Music not running. */
+        /** Bonjour doesn't see the library: computer asleep or off, or Music/iTunes not running. */
         NOT_FOUND,
         /** Found, but connecting or the session failed. */
         LOST,
@@ -68,7 +68,7 @@ sealed interface ConnState {
 
 /**
  * Owns the one DACP session. Keeps a long poll on playstatusupdate while anything needs it (UI visible,
- * or the Mac is playing so the notification stays in sync), and shuts down when idle to save battery.
+ * or the computer is playing so the notification stays in sync), and shuts down when idle to save battery.
  */
 class ConnectionManager(
     context: Context,
@@ -79,7 +79,7 @@ class ConnectionManager(
     private val cm = context.getSystemService(ConnectivityManager::class.java)
 
     /**
-     * The Mac is identified only by its Bonjour service name; release builds never store or reuse an IP
+     * The computer is identified only by its Bonjour service name; release builds never store or reuse an IP
      * (connecting to a remembered address on another network could hand the pairing GUID to a stranger).
      * Debug builds keep a last-endpoint fallback so an emulator, which can't see LAN Bonjour, can connect.
      */
@@ -291,7 +291,7 @@ class ConnectionManager(
     // ------------------------------------------------------------------ commands
 
     private fun command(name: String, block: suspend (DacpClient) -> Unit): Job? {
-        val c = client ?: run { _messages.tryEmit("Not connected to your Mac"); start(); return null }
+        val c = client ?: run { _messages.tryEmit("Not connected to your computer"); start(); return null }
         lastActiveMs = SystemClock.elapsedRealtime()
         return scope.launch {
             try {
@@ -490,10 +490,10 @@ class ConnectionManager(
         return if (s.state == PlayState.PLAYING) (r - (SystemClock.elapsedRealtime() - s.receivedAtMs)).coerceAtLeast(0) else r
     }
 
-    /** Send Wake-on-LAN magic packets to the Mac's known interfaces. Needs "Wake for network access". */
-    fun wakeMac() {
+    /** Send Wake-on-LAN magic packets to the computer's known interfaces. Needs "Wake for network access". */
+    fun wakeComputer() {
         val macs = pairingStore.macAddresses
-        if (macs.isEmpty()) { _messages.tryEmit("Connect once first so the app learns your Mac's address"); return }
+        if (macs.isEmpty()) { _messages.tryEmit("Connect once first so the app learns your computer's address"); return }
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 DatagramSocket().use { sock ->
@@ -506,7 +506,7 @@ class ConnectionManager(
                     }
                 }
             }
-            _messages.tryEmit("Sent wake request to your Mac")
+            _messages.tryEmit("Sent wake request to your computer")
             delay(4000)
             start()
         }

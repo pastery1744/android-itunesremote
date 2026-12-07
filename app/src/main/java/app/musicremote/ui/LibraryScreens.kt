@@ -71,7 +71,7 @@ fun SongsScreen() {
     val count by graph.library.trackCount.collectAsState(initial = -1)
     val sort by graph.library.songSort.collectAsState()
     if (count == 0) {
-        EmptyState("No songs cached yet.\nThey download the first time the app connects to your Mac.")
+        EmptyState("No songs cached yet.\nThey download the first time the app connects to your computer.")
         return
     }
     val listState = rememberLazyListState()
@@ -160,7 +160,7 @@ fun PlaylistDetailScreen(id: Int, onBack: () -> Unit, onOpen: (Int) -> Unit) {
         }
         val p: PlaylistEntity? = playlist
         if (items.itemCount == 0 && children.isEmpty()) {
-            EmptyState(if (p != null && p.itemsRefreshedAt == 0L) "Loading from your Mac…" else "This playlist is empty.")
+            EmptyState(if (p != null && p.itemsRefreshedAt == 0L) "Loading from your computer…" else "This playlist is empty.")
             return
         }
         LazyColumn(Modifier.fillMaxSize()) {
@@ -231,7 +231,7 @@ fun TrackRow(itemId: Int, title: String, subtitle: String, durationMs: Long?, on
     }
 }
 
-/** Artwork loads lazily per visible row from the disk cache or the Mac; scrolling never waits for it. */
+/** Artwork loads lazily per visible row from the disk cache or the computer; scrolling never waits for it. */
 @Composable
 internal fun Thumbnail(itemId: Int, modifier: Modifier = Modifier.size(44.dp), px: Int = 120, corner: Int = 6) {
     val graph = RemoteApp.graph

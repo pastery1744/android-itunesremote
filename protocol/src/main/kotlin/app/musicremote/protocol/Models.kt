@@ -70,7 +70,7 @@ data class ServerInfo(
     val name: String?,
     /** Seconds; Music 1.6.6 reports 1800. */
     val sessionTimeoutSec: Int?,
-    /** 48-bit values that look like the Mac's interface MAC addresses (usable for Wake-on-LAN). */
+    /** 48-bit values that look like the computer's interface MAC addresses (usable for Wake-on-LAN). */
     val macAddresses: List<Long>,
 ) {
     companion object {

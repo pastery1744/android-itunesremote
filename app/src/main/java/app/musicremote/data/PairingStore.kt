@@ -16,7 +16,7 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * What survives app restarts: the pairing GUID (encrypted with an Android Keystore key, never logged)
  * and Music's library service name. Identity is the service name, so IP changes don't break pairing;
- * release builds never store the Mac's IP.
+ * release builds never store the computer's IP.
  */
 class PairingStore(context: Context) {
     data class Pairing(
@@ -60,7 +60,7 @@ class PairingStore(context: Context) {
             }.apply()
         }
 
-    /** The Mac's MAC addresses as reported by server-info, for Wake-on-LAN. */
+    /** The computer's MAC addresses as reported by server-info, for Wake-on-LAN. */
     var macAddresses: List<Long>
         get() = prefs.getString(KEY_MACS, null)?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty()
         set(v) = prefs.edit().putString(KEY_MACS, v.joinToString(",")).apply()

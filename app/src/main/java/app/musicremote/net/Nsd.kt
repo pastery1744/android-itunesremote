@@ -46,7 +46,7 @@ class Nsd(context: Context) {
 
     /**
      * Browse `_touch-able._tcp` for up to [timeoutMs] and resolve the instance named [serviceName]
-     * (the library id Music sent during pairing). Null if it is not on the network: Mac asleep or
+     * (the library id Music sent during pairing). Null if it is not on the network: computer asleep or
      * off, Music closed, or a different network.
      */
     suspend fun findLibrary(serviceName: String, timeoutMs: Long = 6000): Endpoint? {

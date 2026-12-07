@@ -1,6 +1,6 @@
 # Phase 0 results
 
-Environment: macOS 26.7, Music 1.6.6. The probe (`dacp_probe.py`) ran on the same Mac and talked to Music over its LAN address, not loopback.
+Environment: macOS 26.7, Music 1.6.6. iTunes for Windows uses the same DACP protocol, but none of these findings have been checked against it yet. The probe (`dacp_probe.py`) ran on the same Mac and talked to Music over its LAN address, not loopback.
 
 | Step | Result |
 |---|---|

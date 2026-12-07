@@ -50,7 +50,7 @@ fun PairingScreen(onCancel: (() -> Unit)?, onPaired: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("Pair with Music on your Mac", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text("Pair with Music or iTunes", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             Text(
                 session.code.toList().joinToString(" "),
@@ -61,8 +61,9 @@ fun PairingScreen(onCancel: (() -> Unit)?, onPaired: () -> Unit) {
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                "1. Open Music on your Mac (same Wi-Fi as this phone).\n" +
-                    "2. In the sidebar under Devices, click \"${session.deviceName}\".\n" +
+                "1. Open Music (Mac) or iTunes (Windows) on a computer on the same Wi-Fi as this phone.\n" +
+                    "2. Mac: in Music's sidebar under Devices, click \"${session.deviceName}\".\n" +
+                    "    Windows: in iTunes, click the remote icon for \"${session.deviceName}\" near the top left.\n" +
                     "3. Type the code above.",
                 style = MaterialTheme.typography.bodyLarge,
             )

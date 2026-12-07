@@ -109,7 +109,7 @@ private fun MainScaffold(state: ConnState, onRepair: () -> Unit) {
             TopAppBar(
                 title = {
                     Column {
-                        Text(libraryName ?: "Mac Music Remote", style = MaterialTheme.typography.titleMedium)
+                        Text(libraryName ?: "Music Remote", style = MaterialTheme.typography.titleMedium)
                         Text(statusLine(state), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
@@ -119,7 +119,7 @@ private fun MainScaffold(state: ConnState, onRepair: () -> Unit) {
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text("Refresh library") }, enabled = state is ConnState.Connected, onClick = { menu = false; graph.library.refreshNow() })
                         DropdownMenuItem(text = { Text("Pair again") }, onClick = { menu = false; onRepair() })
-                        DropdownMenuItem(text = { Text("Forget this Mac") }, onClick = { menu = false; confirmUnpair = true })
+                        DropdownMenuItem(text = { Text("Forget this computer") }, onClick = { menu = false; confirmUnpair = true })
                     }
                 },
             )
@@ -157,8 +157,8 @@ private fun MainScaffold(state: ConnState, onRepair: () -> Unit) {
     if (confirmUnpair) {
         AlertDialog(
             onDismissRequest = { confirmUnpair = false },
-            title = { Text("Forget this Mac?") },
-            text = { Text("The app deletes its pairing and cached library. To remove the remote on the Mac too, use Forget All Remotes in Music's Advanced settings.") },
+            title = { Text("Forget this computer?") },
+            text = { Text("The app deletes its pairing and cached library. To remove the remote on the computer too, use Forget All Remotes (Music: Settings > Advanced; iTunes: Edit > Preferences > Devices).") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmUnpair = false
@@ -191,7 +191,7 @@ private fun TabBar(tabs: List<Tab>, selected: Tab, insets: WindowInsets = Naviga
 private fun statusLine(s: ConnState): String = when (s) {
     is ConnState.Connected -> "Connected"
     is ConnState.Connecting -> "Connecting…"
-    ConnState.Searching -> "Looking for your Mac…"
+    ConnState.Searching -> "Looking for your computer…"
     ConnState.Idle -> "Paused to save battery"
     ConnState.NotPaired -> "Not paired"
     is ConnState.Unavailable -> "Offline"
@@ -202,12 +202,12 @@ private fun ConnectionBanner(state: ConnState, onRepair: () -> Unit) {
     val graph = RemoteApp.graph
     val (title, body, actions) = when (state) {
         is ConnState.Unavailable -> when (state.reason) {
-            ConnState.Reason.NO_LAN -> Triple("Not on Wi-Fi", "Connect to your home Wi-Fi to reach your Mac.", listOf("Retry" to { graph.connection.retryNow() }))
-            ConnState.Reason.VPN -> Triple("Can't reach your Mac", "A VPN is on. Turn it off while at home, then retry.", listOf("Retry" to { graph.connection.retryNow() }))
+            ConnState.Reason.NO_LAN -> Triple("Not on Wi-Fi", "Connect to your home Wi-Fi to reach your computer.", listOf("Retry" to { graph.connection.retryNow() }))
+            ConnState.Reason.VPN -> Triple("Can't reach your computer", "A VPN is on. Turn it off while at home, then retry.", listOf("Retry" to { graph.connection.retryNow() }))
             ConnState.Reason.NOT_FOUND -> Triple(
-                "Your Mac isn't answering",
-                "It may be asleep or off, or Music isn't open. Cached songs and playlists still work.",
-                listOf("Wake Mac" to { graph.connection.wakeMac() }, "Retry" to { graph.connection.retryNow() }),
+                "Your computer isn't answering",
+                "It may be asleep or off, or Music/iTunes isn't open. Cached songs and playlists still work.",
+                listOf("Wake" to { graph.connection.wakeComputer() }, "Retry" to { graph.connection.retryNow() }),
             )
             ConnState.Reason.LOST -> Triple("Connection lost", "Reconnecting automatically.", listOf("Retry now" to { graph.connection.retryNow() }))
             ConnState.Reason.UNPAIRED -> Triple("Music forgot this remote", "Pair again to keep controlling Music.", listOf("Pair again" to onRepair))

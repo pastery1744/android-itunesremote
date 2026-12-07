@@ -24,11 +24,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * A Media3 Player that plays nothing locally: it mirrors the Mac's state and forwards commands.
+ * A Media3 Player that plays nothing locally: it mirrors the computer's state and forwards commands.
  *
  * The playlist is [previous placeholder, current track, next placeholder] so the system shows working
- * previous/next buttons; seeking to index 0 or 2 becomes previtem/nextitem on the Mac.
- * Device info is REMOTE with 0..[VOLUME_STEPS], so hardware volume keys change the Mac's volume.
+ * previous/next buttons; seeking to index 0 or 2 becomes previtem/nextitem on the computer.
+ * Device info is REMOTE with 0..[VOLUME_STEPS], so hardware volume keys change the computer's volume.
  */
 @UnstableApi
 class RemotePlayer(

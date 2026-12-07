@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * Read-only check against a real Music library. Skipped unless DACP_LIVE=host:port and DACP_GUID are
- * set. Changes nothing on the Mac.
+ * set. Changes nothing on the computer.
  */
 class LiveTest {
     @Test fun readOnlyTour() = runBlocking {
